@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function handleRequest(string $method, string $resource, ?string $id, ?array $input = null) 
+function handleRequest(string $method, string $resource, mixed $action, ?array $input =null) 
 : array {
     if ($resource !== "items") {
         http_response_code(404);
@@ -11,17 +11,16 @@ function handleRequest(string $method, string $resource, ?string $id, ?array $in
     $file = __DIR__ . '/../data.json';
     $data = json_decode(file_get_contents($file), true) ?? [];
 
-
     return match ($method) {
-        'GET' => getData($data, $id),
+        'GET' => getData($data, $action),
         'POST' => addData($data, $input),
-        'DELETE' => deleteData($data, $id),
-        'PUT' => changeData($data, $id, $input),
+        'DELETE' => deleteData($data, $action),
+        'PUT' => changeData($data, $action, $input),
         default  => methodNotAllowed(),
     };
 }
 
-function getData(Array $data, ?string $id): array
+function getData(Array $data, ?int $id): array
 {
     if ($id === null) 
     {
@@ -45,16 +44,13 @@ function addData(Array $data, ?array $input): array
     }
     $id = count($data)+1;
     $data[$id] = $input;
-
     $file = __DIR__ . '/../data.json';
     file_put_contents($file, json_encode($data, JSON_PRETTY_PRINT));
-    
-    http_response_code(201);
-    
-    return ($id === count($data)) ?["statusCode" => http_response_code(201), "message" => "has not been added", "id" => $id] : ["statusCode" => http_response_code(203), "message" => "has beed seccesfully added"];       return(["statusCode" => http_response_code(203), "message" => "has beed seccesfully added"]);
+        
+    return ($id === count($data)) ?["statusCode" => http_response_code(201), "message" => "has been added", "id" => $id] : ["statusCode" => http_response_code(203), "message" => "has not beed seccesfully added"];       return(["statusCode" => http_response_code(203), "message" => "has beed seccesfully added"]);
 }
 
-function deleteData(Array $data, string $id): array
+function deleteData(Array $data, int $id): array
 {
     if ($id === null || !isset($data[$id])) {
         http_response_code(404);
@@ -75,21 +71,22 @@ function deleteData(Array $data, string $id): array
 
 }
 
-function changeData(array $data, string $id, Array $input): array
+function changeData(array $data, int $id, Array $input): array
 {
+
      if ($id === null) {
         http_response_code(404);
         return ["error" => "Item not found"];
     } else {
         $input ??= json_decode(file_get_contents('php://input'), true);
-
+        
         if (!is_array($input)) {
             http_response_code(400);
             return ["error" => "Invalid JSON"];
         }
         
         $current = $data[$id];
-
+        
         $data[$id] = [
         'name' => $input['name'] ?? $current['name'] ?? null,
         'date' => $input['date'] ?? $current['date'] ?? null,

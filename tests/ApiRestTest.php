@@ -10,6 +10,20 @@ require "./src/api/controller.php";
 
 final class ApiRestTest extends TestCase
 {
+    private string $dataFile;
+    private string $backup;
+
+    protected function setUp(): void
+    {
+        $this->dataFile = __DIR__ . '/../../data.json';
+        $this->backup = (string) file_get_contents($this->dataFile);
+    }
+
+    protected function tearDown(): void
+    {
+        file_put_contents($this->dataFile, $this->backup);
+    }
+    
     public function testApiRestGetMethod(): void
     {
         $res = handleRequest("GET", "items", null);
@@ -19,7 +33,7 @@ final class ApiRestTest extends TestCase
 
     public function testApiRestGetById(): void
     {
-        $res = handleRequest("GET", "items", "1");
+        $res = handleRequest("GET", "items", 1);
         self::assertIsArray($res);
         self::assertArrayHasKey("name", $res);
         self::assertArrayHasKey("date", $res);
@@ -46,11 +60,14 @@ final class ApiRestTest extends TestCase
 
     public function testApiRestPutMethod(): void
     {
-        $created = handleRequest("POST", "items", "add", [
+        $input = [
             "name" => "Original",
             "date" => "01/01/2024",
             "role" => "Tester"
-        ]);
+        ];
+        
+        $created = handleRequest("POST", "items", "add", $input);
+
         $id = $created["id"];
 
         $input = [
@@ -58,9 +75,11 @@ final class ApiRestTest extends TestCase
             "date" => "11/11/2222",
             "role" => "Boomer"
         ];
+
         handleRequest("PUT", "items", $id, $input);
 
         $updated = handleRequest("GET", "items", $id);
+
         self::assertSame("Updated", $updated["name"]);
         self::assertSame("11/11/2222", $updated["date"]);
         self::assertSame("Boomer", $updated["role"]);
@@ -79,7 +98,7 @@ final class ApiRestTest extends TestCase
         self::assertIsArray($res);
         self::assertArrayHasKey("message", $res);
         self::assertStringContainsString("deleted successfully", $res["message"]);
-        self::assertStringContainsString($id, $res["message"]);
+        self::assertStringContainsString("$id", $res["message"]);
 
         $afterDelete = handleRequest("GET", "items", $id);
         self::assertArrayHasKey("error", $afterDelete, "L'item supprimé ne doit plus être trouvable");

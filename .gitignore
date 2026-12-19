@@ -1,9 +1,0 @@
-/vendor/
-/.phpunit.cache/
-.env
-.env.*
-!.env.example
-.DS_Store
-/coverage/
-
-.phpunit.result.cache

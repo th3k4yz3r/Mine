@@ -4,7 +4,8 @@ Une ligne par jour, écrite en bloc D (10 min, sans exception). Scores notés de
 
 | Date | Scores | Blocages | À retester demain |
 |---|---|---|---|
-| Mar 15/12 (J0) | PHP ?/5 · Framework ?/5 · PostgreSQL ?/5 · Redis ?/5 · Node/TS ?/5 · Docker ?/5 · CI/CD ?/5 · K8s/AWS/IaC ?/5 | | |
+| Mar 15/12 (J0) | PHP ?/5 · Framework ?/5 · PostgreSQL ?/5 · Redis ?/5 · Node/TS ?/5 · Docker ?/5 · CI/CD ?/5 · K8s/AWS/IaC ?/5 | PHP 3/5 · Framework 4/5 · PostgreSQL 2/5 · Redis 2/5 · Node/TS 2/5 · Docker 5/5 · CI/CD 3/5 · K8s/AWS/IaC 2/5  | |
+
 
 ## Audit J0 : seuils de réussite (45 min par axe)
 
